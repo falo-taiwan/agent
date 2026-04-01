@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FALO 人控式 AI 中控系統｜pre001 v0.01</title>
+  <style>
+    :root {
+      --bg: #f4efe6;
+      --panel: rgba(255, 250, 241, 0.88);
+      --panel-strong: #fffaf2;
+      --ink: #1f2a2e;
+      --muted: #5b6a70;
+      --line: rgba(31, 42, 46, 0.12);
+      --brand: #0f5c63;
+      --brand-soft: #d9ece8;
+      --accent: #c56a2d;
+      --shadow: 0 18px 50px rgba(31, 42, 46, 0.08);
+      --radius: 22px;
+      --mono: "SFMono-Regular", "Menlo", "Monaco", monospace;
+      --sans: "Avenir Next", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --serif: "Iowan Old Style", "Palatino Linotype", "Noto Serif TC", serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at top left, rgba(197, 106, 45, 0.16), transparent 28%),
+        radial-gradient(circle at top right, rgba(15, 92, 99, 0.16), transparent 30%),
+        linear-gradient(180deg, #f7f1e7 0%, #f3ede3 48%, #eee8de 100%);
+      line-height: 1.7;
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 32px));
+      margin: 28px auto 48px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(15, 92, 99, 0.94), rgba(28, 56, 61, 0.96));
+      color: #f8f5ef;
+      border-radius: 28px;
+      padding: 42px 34px 34px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -70px;
+      top: -70px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.18), rgba(255,255,255,0));
+    }
+
+    .eyebrow {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 0.88rem;
+      letter-spacing: 0.04em;
+    }
+
+    h1 {
+      margin: 16px 0 14px;
+      font-family: var(--serif);
+      font-size: clamp(2rem, 5vw, 3.6rem);
+      line-height: 1.08;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 860px;
+      font-size: 1.06rem;
+      color: rgba(248, 245, 239, 0.92);
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .tag {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.14);
+      font-size: 0.92rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 22px;
+      margin-top: 22px;
+      align-items: start;
+    }
+
+    .nav,
+    .panel {
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.6);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .nav {
+      position: sticky;
+      top: 18px;
+      padding: 20px 18px;
+    }
+
+    .nav h2 {
+      margin: 0 0 14px;
+      font-size: 0.98rem;
+      color: var(--brand);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .nav a {
+      display: block;
+      text-decoration: none;
+      color: var(--ink);
+      padding: 9px 10px;
+      border-radius: 12px;
+      margin-bottom: 4px;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .nav a:hover {
+      background: var(--brand-soft);
+      transform: translateX(2px);
+    }
+
+    .content {
+      display: grid;
+      gap: 18px;
+    }
+
+    .panel {
+      padding: 28px 26px;
+    }
+
+    .panel h2 {
+      margin: 0 0 14px;
+      font-family: var(--serif);
+      font-size: 1.7rem;
+    }
+
+    .panel h3 {
+      margin: 24px 0 10px;
+      font-size: 1.05rem;
+      color: var(--brand);
+    }
+
+    .lead {
+      font-size: 1.06rem;
+      color: var(--muted);
+    }
+
+    .highlight {
+      border-left: 5px solid var(--accent);
+      padding: 14px 16px;
+      border-radius: 0 16px 16px 0;
+      background: #fff7ef;
+      margin: 16px 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel-strong);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .card strong {
+      color: var(--brand);
+    }
+
+    ul {
+      margin: 10px 0 0;
+      padding-left: 18px;
+    }
+
+    li + li {
+      margin-top: 6px;
+    }
+
+    code,
+    pre {
+      font-family: var(--mono);
+    }
+
+    pre {
+      white-space: pre-wrap;
+      background: #182528;
+      color: #e9f0ee;
+      padding: 18px;
+      border-radius: 18px;
+      overflow: auto;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.95rem;
+    }
+
+    th,
+    td {
+      text-align: left;
+      vertical-align: top;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    th {
+      color: var(--brand);
+      font-weight: 700;
+    }
+
+    .footer {
+      margin-top: 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .nav {
+        position: static;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .shell {
+        width: min(100% - 18px, 1180px);
+        margin-top: 10px;
+      }
+
+      .hero,
+      .panel,
+      .nav {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="hero">
+      <span class="eyebrow">FALO Architecture Document</span>
+      <h1>FALO 人控式 AI 中控系統</h1>
+      <p>一套以人為第一代 orchestrator、以 Markdown 為核心文件層、以治理與追溯為底座、以 AI 可插拔為原則的 Human-Controlled AI Command Center。</p>
+      <div class="meta">
+        <span class="tag">版本：pre001（v0.01）</span>
+        <span class="tag">定位：Local-first / Human-controlled / Governance-first</span>
+        <span class="tag">用途：顧問服務、企業導入、教學、產品雛形</span>
+      </div>
+    </section>
+
+    <div class="layout">
+      <aside class="nav">
+        <h2>目錄</h2>
+        <a href="#summary">1. 核心設計理念摘要</a>
+        <a href="#architecture">2. 總體架構圖</a>
+        <a href="#modules">3. 模組切分建議</a>
+        <a href="#documents">4. MD / 文件層設計</a>
+        <a href="#ai">5. AI 調用策略層設計</a>
+        <a href="#governance">6. 治理 / 稽核 / 異常處理</a>
+        <a href="#evolution">7. 三階段演進路徑</a>
+        <a href="#mvp">8. MVP 建議</a>
+        <a href="#not-now">9. 不建議現在就做的事</a>
+        <a href="#roadmap">10. 最適合的落地順序</a>
+      </aside>
+
+      <main class="content">
+        <section class="panel" id="summary">
+          <h2>1. 核心設計理念摘要</h2>
+          <p class="lead">FALO 的起點不是先做一個全自動 Power Agent 平台，而是先做一個可以被人穩定操作、被企業信任、被未來 Agent 接手的中控系統。</p>
+          <div class="highlight">
+            先用人模擬未來 Power Agent 的工作方式，把流程、知識、規則、證據與例外沉澱成文件層；等流程穩定、ROI 明確、治理成熟後，再逐步交給半自動化與 Agent。
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <strong>設計核心</strong>
+              <ul>
+                <li>文件驅動，不是模型驅動</li>
+                <li>治理先行，不是自動化先行</li>
+                <li>地端優先，不是重雲端平台</li>
+                <li>非必要不用 AI</li>
+              </ul>
+            </div>
+            <div class="card">
+              <strong>穩定資產</strong>
+              <ul>
+                <li>Workflow 與 SOP</li>
+                <li>Policy 與 Approval Gate</li>
+                <li>Trace、Evidence、Decision Log</li>
+                <li>Case 與 Knowledge 文件層</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="architecture">
+          <h2>2. 總體架構圖</h2>
+          <pre>                         ┌──────────────────────────────┐
+                         │ Human Command Cockpit        │
+                         │ 接案 / 派工 / 審核 / 中止 / 覆核 │
+                         └──────────────┬───────────────┘
+                                        │
+        ┌───────────────────────────────┼───────────────────────────────┐
+        │                               │                               │
+┌───────▼────────┐            ┌─────────▼────────┐            ┌────────▼────────┐
+│ Workflow Registry│            │ Policy & Risk Gate│            │ Exception Queue │
+│ SOP / 範本 / 規則 │            │ 權限 / 預算 / 風險 │            │ 升級 / 重試 / 覆寫 │
+└───────┬────────┘            └─────────┬────────┘            └────────┬────────┘
+        │                               │                               │
+        └──────────────────────┬────────┴────────┬──────────────────────┘
+                               │                 │
+                    ┌──────────▼──────────┐  ┌──▼─────────────────────┐
+                    │ MD Knowledge & Cases │  │ Log / Trace / Cost / KPI│
+                    │ 文件 / 知識 / 證據 /版本│  │ 稽核 / 成本 / ROI / 品質 │
+                    └──────────┬──────────┘  └──┬─────────────────────┘
+                               │                 │
+                    ┌──────────▼─────────────────▼──────────┐
+                    │ Execution Adapters                    │
+                    │ 人工 GUI / 本地工具 / 腳本 / 排程 / API │
+                    │ 訂閱制 AI / 地端模型 / 混合式調用        │
+                    └───────────────────────────────────────┘</pre>
+          <table>
+            <thead>
+              <tr>
+                <th>架構層</th>
+                <th>功能重點</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>控制平面</td>
+                <td>人控中台、批准、改派、中止、覆核</td>
+              </tr>
+              <tr>
+                <td>知識平面</td>
+                <td>SOP、FAQ、案例、政策、模板、教材</td>
+              </tr>
+              <tr>
+                <td>執行平面</td>
+                <td>人工 GUI、腳本、自動化、API、地端模型</td>
+              </tr>
+              <tr>
+                <td>治理平面</td>
+                <td>風險分級、trace、成本、異常、回溯</td>
+              </tr>
+              <tr>
+                <td>改善平面</td>
+                <td>ROI、品質、例外率、可自動化機會盤點</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="panel" id="modules">
+          <h2>3. 模組切分建議</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>模組</th>
+                <th>主要責任</th>
+                <th>先人工中控</th>
+                <th>後續自動化方向</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Human Command Cockpit</td>
+                <td>接案、判讀、派工、覆核、停止</td>
+                <td>必須</td>
+                <td>做薄 UI 即可</td>
+              </tr>
+              <tr>
+                <td>Workflow Registry</td>
+                <td>SOP、規則、模板、Done 定義</td>
+                <td>必須</td>
+                <td>供 Agent 直接讀取</td>
+              </tr>
+              <tr>
+                <td>Case Workspace</td>
+                <td>單次任務的文件、證據、輸出、版本</td>
+                <td>必須</td>
+                <td>自動建案與歸檔</td>
+              </tr>
+              <tr>
+                <td>Knowledge Layer</td>
+                <td>SOP、FAQ、制度、教材、案例知識</td>
+                <td>必須</td>
+                <td>自動索引與更新提醒</td>
+              </tr>
+              <tr>
+                <td>AI Strategy Router</td>
+                <td>判斷是否用 AI、用哪種通道</td>
+                <td>規則先行</td>
+                <td>後續智慧路由</td>
+              </tr>
+              <tr>
+                <td>Tool Adapters</td>
+                <td>GUI、API、本地工具、腳本、排程器</td>
+                <td>手動或薄封裝</td>
+                <td>漸進式 connector 化</td>
+              </tr>
+              <tr>
+                <td>Governance Center</td>
+                <td>approval、budget、trace、exception</td>
+                <td>必須</td>
+                <td>告警與稽核報表</td>
+              </tr>
+              <tr>
+                <td>Metrics & Evolution</td>
+                <td>ROI、品質、可自動化評估</td>
+                <td>先人工盤點</td>
+                <td>自動週報</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="panel" id="documents">
+          <h2>4. MD / 文件層設計</h2>
+          <p class="lead">Markdown 是 FALO 的 source of truth。資料庫可以有，但只能做索引、查詢、快取與佇列，不應取代文件層。</p>
+          <h3>建議目錄結構</h3>
+          <pre>/falo
+  /01_governance
+  /02_workflows
+  /03_knowledge
+  /04_cases
+  /05_prompts
+  /06_logs
+  /07_metrics
+  /08_adapters</pre>
+          <h3>核心文件類型</h3>
+          <div class="grid-2">
+            <div class="card">
+              <strong>控制型文件</strong>
+              <ul>
+                <li><code>workflow.md</code></li>
+                <li><code>checklist.md</code></li>
+                <li><code>policy.md</code></li>
+                <li><code>template.md</code></li>
+              </ul>
+            </div>
+            <div class="card">
+              <strong>執行型文件</strong>
+              <ul>
+                <li><code>case.md</code></li>
+                <li><code>ai-call-card.md</code></li>
+                <li><code>exception.md</code></li>
+                <li><code>decision.md</code></li>
+              </ul>
+            </div>
+          </div>
+          <h3>建議 Frontmatter</h3>
+          <pre>---
+id: CASE-2026-001
+type: case
+workflow: meeting_to_actions
+status: review_pending
+owner: human
+risk: medium
+sensitivity: internal
+approval_gate: external_send
+trace_id: TRC-20260401-001
+source_refs: [KNOW-012, MEET-003]
+---</pre>
+        </section>
+
+        <section class="panel" id="ai">
+          <h2>5. AI 調用策略層設計</h2>
+          <div class="highlight">
+            FALO 的邏輯不是「先找模型」，而是「先判斷值不值得用 AI，再決定用哪種調用通道」。
+          </div>
+          <h3>調用判斷順序</h3>
+          <ul>
+            <li>先問這件事能否用規則、搜尋、清單、模板完成。</li>
+            <li>若不能，再問 AI 只需要處理哪一小段。</li>
+            <li>再判斷需要的是摘要、分類、比對、重寫、草稿還是推理。</li>
+            <li>最後才決定用 GUI、半自動模板、API、地端模型或混合式。</li>
+          </ul>
+          <table>
+            <thead>
+              <tr>
+                <th>調用通道</th>
+                <th>適合情境</th>
+                <th>重點</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>人工 GUI</td>
+                <td>高價值、低頻、高推理需求</td>
+                <td>訂閱制成本友善，但要人工補 trace</td>
+              </tr>
+              <tr>
+                <td>半自動模板</td>
+                <td>重複性高、仍需人控</td>
+                <td>最適合 pre001 階段</td>
+              </tr>
+              <tr>
+                <td>API</td>
+                <td>批次處理、系統整合</td>
+                <td>最利於自動化，但要控 token</td>
+              </tr>
+              <tr>
+                <td>地端模型</td>
+                <td>敏感資料、前處理、低成本場景</td>
+                <td>適合摘要、分類、初稿</td>
+              </tr>
+              <tr>
+                <td>混合式</td>
+                <td>地端預處理 + 雲端高價值推理</td>
+                <td>品質與成本平衡</td>
+              </tr>
+            </tbody>
+          </table>
+          <h3>統一抽象介面</h3>
+          <ul>
+            <li><code>prepare_input</code></li>
+            <li><code>invoke</code></li>
+            <li><code>normalize_output</code></li>
+            <li><code>record_trace</code></li>
+          </ul>
+        </section>
+
+        <section class="panel" id="governance">
+          <h2>6. 治理 / 稽核 / 異常處理設計</h2>
+          <h3>至少要記錄的四種 Log</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Log 類型</th>
+                <th>目的</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Business Log</td>
+                <td>任務做到哪一步、目前狀態如何</td>
+              </tr>
+              <tr>
+                <td>AI Call Log</td>
+                <td>誰、何時、用什麼方式調用了哪個 AI</td>
+              </tr>
+              <tr>
+                <td>Decision Log</td>
+                <td>誰批准、誰覆核、誰 override、理由是什麼</td>
+              </tr>
+              <tr>
+                <td>Evidence Log</td>
+                <td>引用來源、版本、附件、檔案位置</td>
+              </tr>
+            </tbody>
+          </table>
+          <h3>風險分級</h3>
+          <div class="grid-2">
+            <div class="card">
+              <strong>Green</strong>
+              <ul>
+                <li>內部摘要</li>
+                <li>格式整理</li>
+                <li>會議草稿</li>
+              </ul>
+            </div>
+            <div class="card">
+              <strong>Yellow</strong>
+              <ul>
+                <li>多來源彙整</li>
+                <li>建議方案</li>
+                <li>內部決策支援</li>
+              </ul>
+            </div>
+          </div>
+          <div class="card" style="margin-top: 14px;">
+            <strong>Red</strong>
+            <ul>
+              <li>對外送件</li>
+              <li>法遵判斷</li>
+              <li>金額承諾</li>
+              <li>正式資料異動</li>
+            </ul>
+          </div>
+          <h3>標準化例外類型</h3>
+          <ul>
+            <li><code>DATA_MISSING</code></li>
+            <li><code>SOURCE_CONFLICT</code></li>
+            <li><code>LOW_CONFIDENCE</code></li>
+            <li><code>POLICY_BLOCK</code></li>
+            <li><code>TOOL_FAILURE</code></li>
+            <li><code>BUDGET_EXCEEDED</code></li>
+          </ul>
+        </section>
+
+        <section class="panel" id="evolution">
+          <h2>7. 人型龍蝦 → 半自動 → 真正 Agent</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>階段</th>
+                <th>核心特徵</th>
+                <th>AI 角色</th>
+                <th>不變核心</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>第 1 階段：人型龍蝦</td>
+                <td>人手動中控，完整文件化</td>
+                <td>助手、草稿器、摘要器</td>
+                <td>MD、workflow、policy、trace</td>
+              </tr>
+              <tr>
+                <td>第 2 階段：半自動</td>
+                <td>建案、排程、檢索、模板填充、自動彙整</td>
+                <td>定點輔助器</td>
+                <td>同一套文件與治理規格</td>
+              </tr>
+              <tr>
+                <td>第 3 階段：真正 Agent</td>
+                <td>Agent 接手已標準化步驟</td>
+                <td>有限授權執行者</td>
+                <td>同一套 contract、approval、exception</td>
+              </tr>
+            </tbody>
+          </table>
+          <h3>降低未來重構成本的關鍵</h3>
+          <ul>
+            <li>不要把 business rule 藏在 prompt 裡。</li>
+            <li>不要把流程狀態只留在聊天視窗裡。</li>
+            <li>不要把知識只放在向量資料庫裡。</li>
+            <li>不要做無法中止、無法覆核、無法替換的全權自治 Agent。</li>
+          </ul>
+        </section>
+
+        <section class="panel" id="mvp">
+          <h2>8. MVP 最小可行版本建議</h2>
+          <h3>先做的五個 Workflow Pack</h3>
+          <ul>
+            <li><strong>Periodic Ops Pack</strong>：定期作業、常用報表、多源彙整、結案整理</li>
+            <li><strong>Meeting-to-Action Pack</strong>：會議記錄、行動事項、任務追蹤</li>
+            <li><strong>Document Factory Pack</strong>：報告、企劃、投標、結案報告</li>
+            <li><strong>Knowledge Assist Pack</strong>：知識查詢、SOP 查詢、新人 onboarding</li>
+            <li><strong>Exception &amp; Compliance Pack</strong>：異常處理、合規提醒、升級通報</li>
+          </ul>
+          <h3>MVP 最小元件</h3>
+          <ul>
+            <li>一套 repo / folder 結構</li>
+            <li>一組 workflow / case / exception / prompt / policy 範本</li>
+            <li>一個 <code>new-case</code> 建案腳本</li>
+            <li>一個地端全文檢索與 metadata 索引</li>
+            <li>一個 <code>AI Call Card</code> 記錄格式</li>
+            <li>一個 Exception Queue</li>
+            <li>一個每日或每週 rollup 報表</li>
+          </ul>
+        </section>
+
+        <section class="panel" id="not-now">
+          <h2>9. 不建議現在就做的事</h2>
+          <div class="grid-2">
+            <div class="card">
+              <strong>不要先做</strong>
+              <ul>
+                <li>重後端平台</li>
+                <li>全自動 multi-agent</li>
+                <li>大型 API-first 架構</li>
+                <li>大型向量資料庫</li>
+              </ul>
+            </div>
+            <div class="card">
+              <strong>也不要急著做</strong>
+              <ul>
+                <li>複雜權限系統</li>
+                <li>炫技式聊天 UI</li>
+                <li>過度工程化的整合平台</li>
+                <li>把 prompt engineering 當主體</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="roadmap">
+          <h2>10. 給你這種背景最適合的落地順序</h2>
+          <ol>
+            <li>先定義 <code>ID 規則、文件類型、風險分級、approval gate</code>。</li>
+            <li>建立 <code>README + folder structure + workflow/case/exception/prompt</code> 範本。</li>
+            <li>先選 3 到 5 條高價值流程，用真實專案連跑 2 到 4 週。</li>
+            <li>盤點高頻且穩定的步驟，逐步模板化、腳本化、排程化。</li>
+            <li>建立 <code>AI 調用卡 + 成本紀錄 + 例外分類</code>。</li>
+            <li>再做薄中台：案件清單、待審核、例外佇列、週報。</li>
+            <li>流程穩定後，再讓 Agent 接手局部步驟。</li>
+            <li>最後把穩定做法包成 <code>workflow pack + policy pack + audit pack + adapter pack</code>。</li>
+          </ol>
+          <div class="highlight">
+            FALO 最好的起點不是「先做最強 AI」，而是先做最穩的中控、最清楚的文件層、最可追溯的治理結構，讓人先把 Power Agent 的工作方式跑出來，再把穩定部分交給自動化與 Agent。
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="footer">
+      FALO 人控式 AI 中控系統｜pre001（v0.01）｜Single-file HTML draft
+    </div>
+  </div>
+</body>
+</html>
